@@ -1,0 +1,597 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HelloWorld</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 450px;
+        width: 100%;
+        padding: 40px;
+      }
+
+      h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 2.5em;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+        font-size: 0.95em;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px 15px;
+        margin: 10px 0;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1em;
+        transition: border-color 0.3s;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        margin: 10px 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      #status {
+        padding: 15px;
+        margin: 15px 0;
+        background: #f0f4ff;
+        border-left: 4px solid #667eea;
+        border-radius: 5px;
+        color: #333;
+        min-height: 20px;
+      }
+
+      #status.error {
+        background: #ffe0e0;
+        border-left-color: #e74c3c;
+        color: #c0392b;
+      }
+
+      #status.success {
+        background: #e0ffe0;
+        border-left-color: #27ae60;
+        color: #229954;
+      }
+
+      #user-area {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+      }
+
+      #user-area p {
+        margin: 10px 0;
+        color: #333;
+        font-size: 0.95em;
+      }
+
+      #user-area span {
+        font-weight: 600;
+        color: #667eea;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+      }
+
+      .button-group button {
+        flex: 1;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>HelloWorld</h1>
+      <p class="subtitle">Secure Authentication</p>
+
+      <div id="login-area">
+        <input id="email" placeholder="Email" type="email" />
+        <input id="pass" type="password" placeholder="Password" />
+        <button onclick="signIn()">Sign In</button>
+        <button onclick="signUp()">Sign Up</button>
+        <button onclick="googleSignIn()">Google Sign-In</button>
+      </div>
+
+      <div id="status"></div>
+
+      <div id="user-area" style="display: none">
+        <p>Welcome, <span id="name"></span></p>
+        <p>Role: <span id="role"></span></p>
+        <p>Email verified: <span id="verified"></span></p>
+        <div class="button-group">
+          <button onclick="sendVerify()">Verify Email</button>
+          <button onclick="signOut()">Sign Out</button>
+        </div>
+
+        <div id="notes-area" style="margin-top: 20px">
+          <p style="font-weight: 600; color: #333; margin-bottom: 8px">
+            Your Notes
+          </p>
+          <input id="note-title" placeholder="Note title" type="text" />
+          <input id="note-body" placeholder="Note content" type="text" />
+          <select id="note-classification" style="width:100%;padding:12px 15px;margin:10px 0;border:2px solid #e0e0e0;border-radius:8px;font-size:1em;background:#fff">
+            <option value="PUBLIC">PUBLIC</option>
+            <option value="INTERNAL" selected>INTERNAL</option>
+            <option value="CONFIDENTIAL">CONFIDENTIAL</option>
+          </select>
+          <button onclick="createNote()">Add Note</button>
+          <div id="notes-list"></div>
+          <button onclick="exportMyData()">
+          Download My Data</button>
+          <button onclick="deleteMyData()"
+          style="background:red">
+          Delete All My Data</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+    <script src="config.js"></script>
+
+    <script>
+      let auth;
+
+      // Define functions globally (will be populated after Firebase loads)
+      window.signIn = function () {};
+      window.signUp = function () {};
+      window.googleSignIn = function () {};
+      window.signOut = function () {};
+      window.sendVerify = function () {};
+
+      // Wait for Firebase to load
+      function initializeApp() {
+        console.log("Initializing app...");
+        console.log("Firebase:", typeof firebase);
+        console.log("firebaseConfig:", typeof firebaseConfig);
+
+        if (typeof firebase === "undefined") {
+          console.log("Firebase not loaded yet, retrying...");
+          setTimeout(initializeApp, 100);
+          return;
+        }
+
+        if (typeof firebaseConfig === "undefined") {
+          console.log("firebaseConfig not loaded yet, retrying...");
+          setTimeout(initializeApp, 100);
+          return;
+        }
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        const db = firebase.firestore();
+        console.log("Firebase initialized successfully");
+
+        // Audit log function (must be defined after db is created)
+        window.auditLog = function (action, details) {
+          const user = firebase.auth().currentUser;
+          if (!user) return;
+          db.collection("audit_logs")
+            .add({
+              action: action,
+              userId: user.uid,
+              email: user.email,
+              details: details || {},
+              timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+              browser: navigator.userAgent,
+            })
+            .catch((e) => console.log("Audit failed:", e));
+        };
+
+        // Log sign-in events
+        firebase.auth().onAuthStateChanged((user) => {
+          if (user) {
+            window.auditLog("SIGN_IN", {
+              method: user.providerData[0]?.providerId || "password",
+              emailVerified: user.emailVerified,
+            });
+          }
+        });
+
+        function msg(t, isError = false) {
+          const statusEl = document.getElementById("status");
+          statusEl.textContent = t;
+          statusEl.classList.remove("error", "success");
+          if (isError) {
+            statusEl.classList.add("error");
+          } else if (t && t !== "") {
+            statusEl.classList.add("success");
+          }
+        }
+
+        function eid(id) {
+          return document.getElementById(id);
+        }
+
+        auth.onAuthStateChanged((user) => {
+          if (user) {
+            eid("login-area").style.display = "none";
+            eid("user-area").style.display = "block";
+            eid("name").textContent = user.email;
+            eid("verified").textContent = user.emailVerified ? "Yes" : "No";
+            user
+              .getIdTokenResult()
+              .then((r) => (eid("role").textContent = r.claims.role || "none"));
+          } else {
+            eid("login-area").style.display = "block";
+            eid("user-area").style.display = "none";
+          }
+        });
+
+        // Implement global functions
+        window.signIn = function () {
+          const email = eid("email").value;
+          const password = eid("pass").value;
+
+          if (!email || !password) {
+            msg("Please enter email and password", true);
+            return;
+          }
+
+          auth.signInWithEmailAndPassword(email, password).catch((e) => {
+            console.error("Sign in error:", e);
+            msg("Sign in failed: " + e.message, true);
+          });
+        };
+
+        window.signUp = function () {
+          const email = eid("email").value;
+          const password = eid("pass").value;
+
+          if (!email || !password) {
+            msg("Please enter email and password", true);
+            return;
+          }
+
+          if (password.length < 6) {
+            msg("Password must be at least 6 characters", true);
+            return;
+          }
+
+          auth.createUserWithEmailAndPassword(email, password).catch((e) => {
+            console.error("Sign up error:", e);
+            msg("Sign up failed: " + e.message, true);
+          });
+        };
+
+        window.googleSignIn = function () {
+          auth
+            .signInWithPopup(new firebase.auth.GoogleAuthProvider())
+            .catch((e) => msg(e.message, true));
+        };
+
+        window.signOut = function () {
+          window.auditLog("SIGN_OUT", {});
+          auth.signOut();
+        };
+
+        window.sendVerify = function () {
+          auth.currentUser
+            .sendEmailVerification()
+            .then(() => msg("Verification email sent!"));
+        };
+
+        // ---- Notes ----
+        const notesCol = db.collection("notes");
+        let notesUnsub = null;
+
+        function renderNotes(snapshot) {
+          const list = eid("notes-list");
+          list.innerHTML = "";
+          if (snapshot.empty) {
+            list.innerHTML =
+              '<p style="color:#999;font-size:0.9em;margin-top:10px">No notes yet.</p>';
+            return;
+          }
+          snapshot.forEach((doc) => {
+            const n = doc.data();
+            const row = document.createElement("div");
+            row.style.cssText =
+              "background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:10px;margin-top:8px;text-align:left";
+            const title = document.createElement("div");
+            title.style.cssText = "font-weight:600;color:#333";
+            title.textContent = n.title || "(untitled)";
+            const body = document.createElement("div");
+            body.style.cssText = "color:#666;font-size:0.9em;margin-top:4px";
+            body.textContent = n.body || "";
+            row.appendChild(title);
+            row.appendChild(body);
+            list.appendChild(row);
+          });
+        }
+
+        function startNotesListener(uid) {
+          if (notesUnsub) {
+            notesUnsub();
+            notesUnsub = null;
+          }
+          notesUnsub = notesCol
+            .where("userId", "==", uid)
+            .orderBy("createdAt", "desc")
+            .onSnapshot(renderNotes, (e) =>
+              console.log("Notes listen failed:", e),
+            );
+        }
+
+        // DLP scanner: flags credit card, SSN, phone numbers
+        function scanForPII(text) {
+          const issues = [];
+          if (/\b\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b/.test(text)) {
+            issues.push("Credit card number");
+          }
+          if (/\b\d{3}-\d{2}-\d{4}\b/.test(text)) {
+            issues.push("Social Security Number");
+          }
+          if (/\b\+?1?[- ]?\(?\d{3}\)?[- ]?\d{3}[- ]?\d{4}\b/.test(text)) {
+            issues.push("Phone number");
+          }
+          return issues;
+        }
+
+        window.createNote = async function () {
+          const user = firebase.auth().currentUser;
+          if (!user) {
+            msg("Please sign in first", true);
+            return;
+          }
+          const titleEl = eid("note-title");
+          const bodyEl = eid("note-body");
+          const clsEl = eid("note-classification");
+          const title = (titleEl.value || "").trim();
+          const body = (bodyEl.value || "").trim();
+          const classification =
+            clsEl && clsEl.value ? clsEl.value : "INTERNAL";
+          if (!title) {
+            msg("Title is required", true);
+            return;
+          }
+
+          // DLP check — block before saving if PII detected
+          const pii = scanForPII(title + " " + body);
+          if (pii.length > 0) {
+            window.auditLog("DLP_BLOCKED", {
+              title: title,
+              findings: pii,
+            });
+            msg("BLOCKED! PII detected: " + pii.join(", "), true);
+            return;
+          }
+
+          try {
+            const ref = await notesCol.add({
+              title: title,
+              body: body,
+              userId: user.uid,
+              email: user.email,
+              _classification: classification,
+              _owner: user.uid,
+              _ownerEmail: user.email,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            });
+            window.auditLog("NOTE_CREATED", {
+              noteId: ref.id,
+              title: title,
+              classification: classification,
+            });
+            titleEl.value = "";
+            bodyEl.value = "";
+            msg("Note created as " + classification);
+          } catch (e) {
+            console.error("Create note failed:", e);
+            window.auditLog("NOTE_CREATE_FAILED", { error: e.message });
+            msg("Could not add note: " + e.message, true);
+          }
+        };
+
+        // ---- GDPR: Export my data ----
+        window.exportMyData = async function () {
+          const user = firebase.auth().currentUser;
+          if (!user) {
+            msg("Please sign in first", true);
+            return;
+          }
+          try {
+            const notesSnap = await notesCol
+              .where("userId", "==", user.uid)
+              .get();
+
+            const myData = {
+              profile: {
+                email: user.email,
+                displayName: user.displayName,
+                uid: user.uid,
+                exportDate: new Date().toISOString(),
+              },
+              notes: notesSnap.docs.map((d) => ({
+                id: d.id,
+                ...d.data(),
+              })),
+            };
+
+            const blob = new Blob(
+              [JSON.stringify(myData, null, 2)],
+              { type: "application/json" },
+            );
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "my-data-export.json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            window.auditLog("DATA_EXPORTED", {
+              noteCount: notesSnap.size,
+            });
+            msg("Exported " + notesSnap.size + " note(s)");
+          } catch (e) {
+            console.error("Export failed:", e);
+            msg("Export failed: " + e.message, true);
+          }
+        };
+
+        // ---- GDPR: Delete all my data ----
+        window.deleteMyData = async function () {
+          if (
+            !confirm(
+              "Delete ALL your data?\nThis cannot be undone!",
+            )
+          ) {
+            return;
+          }
+          const user = firebase.auth().currentUser;
+          if (!user) {
+            msg("Please sign in first", true);
+            return;
+          }
+          try {
+            // Log BEFORE deleting (proof of request)
+            await window.auditLog("DATA_DELETE_REQUEST", {
+              email: user.email,
+              uid: user.uid,
+            });
+
+            // Reauthenticate — user.delete() requires recent login
+            const providerId =
+              user.providerData[0]?.providerId || "password";
+            let credential;
+            if (providerId === "google.com") {
+              credential = firebase.auth.GoogleAuthProvider.credential(
+                null,
+                await user.getIdToken(),
+              );
+            } else {
+              const pw = prompt(
+                "Re-enter your password to confirm deletion:",
+              );
+              if (!pw) {
+                msg("Deletion cancelled", true);
+                return;
+              }
+              credential = firebase.auth.EmailAuthProvider.credential(
+                user.email,
+                pw,
+              );
+            }
+            await user.reauthenticateWithCredential(credential);
+
+            // Delete all of this user's notes
+            const notesSnap = await notesCol
+              .where("userId", "==", user.uid)
+              .get();
+            const batch = db.batch();
+            notesSnap.docs.forEach((d) => batch.delete(d.ref));
+            await batch.commit();
+
+            // Delete profile doc if it exists
+            await db
+              .collection("users")
+              .doc(user.uid)
+              .delete()
+              .catch(() => {});
+
+            // Delete auth account last
+            await user.delete();
+
+            window.auditLog("DATA_DELETED", {
+              noteCount: notesSnap.size,
+            }).catch(() => {});
+            msg("All data deleted. Goodbye!");
+          } catch (e) {
+            console.error("Delete failed:", e);
+            window.auditLog("DATA_DELETE_FAILED", {
+              error: e.message,
+            }).catch(() => {});
+            msg("Delete failed: " + e.message, true);
+          }
+        };
+
+        // Start the listener on sign-in, stop on sign-out
+        firebase.auth().onAuthStateChanged((user) => {
+          if (user) startNotesListener(user.uid);
+          else if (notesUnsub) {
+            notesUnsub();
+            notesUnsub = null;
+            eid("notes-list").innerHTML = "";
+          }
+        });
+      }
+
+      // Initialize the app when page loads
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initializeApp);
+      } else {
+        initializeApp();
+      }
+
+      // Disable right-click
+      document.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir d:\\\\xampp\\\\htdocs\\\\helloworld)",
+      "Bash(npx -y firebase-tools@latest deploy --only firestore:rules --project helloworld-25484)",
+      "Bash(npx -y firebase-tools@latest deploy --only hosting --project helloworld-25484)",
+      "Bash(npx -y firebase-tools@latest deploy --only firestore,hosting --project helloworld-25484)",
+      "Bash(Get-ChildItem -Path \"d:\\\\xampp\\\\htdocs\\\\helloworld\" -Recurse -File)",
+      "Bash(Select-Object -First 50)"
+    ]
+  }
+}

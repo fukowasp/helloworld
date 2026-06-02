@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelloWorld</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 10% 20%, rgba(102, 126, 234, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(118, 75, 162, 0.1) 0%, transparent 20%);
+            pointer-events: none;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 420px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+            z-index: 2;
+            transform: translateY(0);
+            transition: transform 0.4s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-4px);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 4px;
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 32px;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            font-size: 1rem;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .form-group input:focus::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            margin: 12px 0;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(0);
+        }
+
+        .btn-icon {
+            font-size: 1.1rem;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 24px 0;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.9rem;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .divider span {
+            padding: 0 12px;
+        }
+
+        .links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+            font-size: 0.9rem;
+        }
+
+        .links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .links a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .status {
+            padding: 14px 16px;
+            margin: 16px 0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status.error {
+            background: rgba(239, 68, 68, 0.2);
+            border-left: 3px solid #ef4444;
+            color: #fecaca;
+        }
+
+        .status.success {
+            background: rgba(34, 197, 94, 0.2);
+            border-left: 3px solid #22c55e;
+            color: #bbf7d0;
+        }
+
+        .status.info {
+            background: rgba(59, 130, 246, 0.2);
+            border-left: 3px solid #3b82f6;
+            color: #bfdbfe;
+        }
+
+        .user-area {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 24px;
+            margin-top: 24px;
+            display: none;
+        }
+
+        .user-area.active {
+            display: block;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .user-info p {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .user-info span {
+            font-weight: 600;
+            color: #e0e7ff;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .user-actions button {
+            flex: 1;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-verify {
+            background: rgba(59, 130, 246, 0.2);
+            color: #bfdbfe;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-verify:hover {
+            background: rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fecaca;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(102, 126, 234, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(102, 126, 234, 0);
+            }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .user-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container animate-fade-in-up">
+        <div class="logo">
+            <div class="logo-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2l30 9-9 32-14-15-14 15-9-32 30-9z"></path>
+                </svg>
+            </div>
+        </div>
+
+        <h1>HelloWorld</h1>
+        <p class="subtitle">Secure & Modern Authentication</p>
+
+        <div id="login-area">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input id="email" placeholder="Enter your email" type="email">
+            </div>
+
+            <div class="form-group">
+                <label for="pass">Password</label>
+                <input id="pass" type="password" placeholder="Enter your password">
+            </div>
+
+            <button class="btn btn-primary" onclick="signIn()">Sign In</button>
+            <button class="btn btn-secondary" onclick="signUp()">Sign Up</button>
+            <button class="btn btn-secondary" onclick="googleSignIn()">
+                <span class="btn-icon">G</span> Continue with Google
+            </button>
+
+            <div class="divider"><span>Or continue with</span></div>
+
+            <div class="links">
+                <a href="#" onclick="event.preventDefault(); forgotPassword()">Forgot Password?</a>
+                <a href="#" onclick="event.preventDefault(); showRegister()">Create Account</a>
+            </div>
+        </div>
+
+        <div id="status" class="status info"></div>
+
+        <div id="user-area" class="user-area">
+            <div class="user-info">
+                <p><span>👤</span> Welcome, <span id="name"></span></p>
+                <p><span>🔑</span> Role: <span id="role"></span></p>
+                <p><span>📧</span> Email verified: <span id="verified"></span></p>
+            </div>
+
+            <div class="user-actions">
+                <button class="btn btn-verify" onclick="sendVerify()">Verify Email</button>
+                <button class="btn btn-logout" onclick="signOut()">Sign Out</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="config.js"></script>
+
+    <script>
+        let auth;
+
+        // Define functions globally (will be populated after Firebase loads)
+        window.signIn = function() {};
+        window.signUp = function() {};
+        window.googleSignIn = function() {};
+        window.signOut = function() {};
+        window.sendVerify = function() {};
+        window.forgotPassword = function() {};
+        window.showRegister = function() {};
+
+        // Wait for Firebase to load
+        function initializeApp() {
+            if (typeof firebase === 'undefined') {
+                setTimeout(initializeApp, 100);
+                return;
+            }
+
+            // Initialize Firebase
+            firebase.initializeApp(firebaseConfig);
+            auth = firebase.auth();
+
+            function msg(text, type = 'info') {
+                const statusEl = document.getElementById('status');
+                statusEl.textContent = text;
+                statusEl.className = 'status';
+                if (type === 'error') {
+                    statusEl.classList.add('error');
+                } else if (type === 'success') {
+                    statusEl.classList.add('success');
+                } else if (type === 'info') {
+                    statusEl.classList.add('info');
+                }
+
+                // Auto-clear after 5 seconds for non-error messages
+                if (type !== 'error') {
+                    setTimeout(() => {
+                        statusEl.textContent = '';
+                        statusEl.className = 'status info';
+                    }, 5000);
+                }
+            }
+
+            function eid(id) {
+                return document.getElementById(id);
+            }
+
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    eid('login-area').style.display = 'none';
+                    eid('user-area').classList.add('active');
+                    eid('name').textContent = user.email || 'User';
+                    eid('verified').textContent = user.emailVerified ? 'Yes' : 'No';
+                    user.getIdTokenResult().then(r => {
+                        const role = r.claims.role || 'user';
+                        eid('role').textContent = role.charAt(0).toUpperCase() + role.slice(1);
+                    });
+
+                    // Clear form on successful login
+                    eid('email').value = '';
+                    eid('pass').value = '';
+                } else {
+                    eid('login-area').style.display = 'block';
+                    eid('user-area').classList.remove('active');
+                }
+            });
+
+            // Implement global functions
+            window.signIn = function() {
+                const email = eid('email').value.trim();
+                const password = eid('pass').value;
+
+                if (!email || !password) {
+                    msg('Please enter email and password', 'error');
+                    return;
+                }
+
+                // Add pulsing effect to button during auth
+                const btn = eid('login-area').querySelector('.btn-primary');
+                btn.classList.add('pulse-animation');
+
+                auth.signInWithEmailAndPassword(email, password)
+                    .then(() => {
+                        msg('Sign in successful!', 'success');
+                    })
+                    .catch(e => {
+                        console.error('Sign in error:', e);
+                        msg('Sign in failed: ' + e.message, 'error');
+                    })
+                    .finally(() => {
+                        btn.classList.remove('pulse-animation');
+                    });
+            }
+
+            window.signUp = function() {
+                const email = eid('email').value.trim();
+                const password = eid('pass').value;
+
+                if (!email || !password) {
+                    msg('Please enter email and password', 'error');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    msg('Password must be at least 6 characters', 'error');
+                    return;
+                }
+
+                // Add pulsing effect to button during auth
+                const btn = eid('login-area').querySelector('.btn-secondary:nth-of-type(1)');
+                btn.classList.add('pulse-animation');
+
+                auth.createUserWithEmailAndPassword(email, password)
+                    .then(() => {
+                        msg('Account created! Please check your email for verification.', 'success');
+                        // Auto-sign in after creation
+                        return auth.signInWithEmailAndPassword(email, password);
+                    })
+                    .then(() => {
+                        msg('Sign in successful!', 'success');
+                    })
+                    .catch(e => {
+                        console.error('Sign up error:', e);
+                        msg('Sign up failed: ' + e.message, 'error');
+                    })
+                    .finally(() => {
+                        btn.classList.remove('pulse-animation');
+                    });
+            }
+
+            window.googleSignIn = function() {
+                // Add pulsing effect to button during auth
+                const btn = eid('login-area').querySelector('.btn-secondary:nth-of-type(2)');
+                btn.classList.add('pulse-animation');
+
+                auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+                    .then(() => {
+                        msg('Google sign in successful!', 'success');
+                    })
+                    .catch(e => {
+                        console.error('Google sign in error:', e);
+                        msg('Google sign in failed: ' + e.message, 'error');
+                    })
+                    .finally(() => {
+                        btn.classList.remove('pulse-animation');
+                    });
+            }
+
+            window.signOut = function() {
+                auth.signOut()
+                    .then(() => {
+                        msg('Signed out successfully!', 'success');
+                    })
+                    .catch(e => {
+                        console.error('Sign out error:', e);
+                        msg('Sign out failed: ' + e.message, 'error');
+                    });
+            }
+
+            window.sendVerify = function() {
+                if (auth.currentUser) {
+                    // Add pulsing effect to button
+                    const btn = eid('user-area').querySelector('.btn-verify');
+                    btn.classList.add('pulse-animation');
+
+                    auth.currentUser.sendEmailVerification()
+                        .then(() => {
+                            msg('Verification email sent!', 'success');
+                        })
+                        .catch(e => {
+                            console.error('Verification error:', e);
+                            msg('Failed to send verification email: ' + e.message, 'error');
+                        })
+                        .finally(() => {
+                            btn.classList.remove('pulse-animation');
+                        });
+                }
+            }
+
+            window.forgotPassword = function() {
+                const email = eid('email').value.trim();
+                if (!email) {
+                    msg('Please enter your email to reset password', 'error');
+                    return;
+                }
+
+                auth.sendPasswordResetEmail(email)
+                    .then(() => {
+                        msg('Password reset email sent! Please check your inbox.', 'success');
+                    })
+                    .catch(e => {
+                        console.error('Password reset error:', e);
+                        msg('Failed to send reset email: ' + e.message, 'error');
+                    });
+            }
+
+            window.showRegister = function() {
+                // For now, just toggle between sign in and sign up mentally
+                // In a full implementation, you'd show a registration form
+                msg('Switch to Sign Up mode using the Sign Up button above', 'info');
+            }
+
+            // Initialize the app when page loads
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initializeApp);
+            } else {
+                initializeApp();
+            }
+        }
+    </script>
+</body>
+</html>
